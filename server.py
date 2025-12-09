@@ -3,6 +3,7 @@ import json
 import bcrypt
 import os
 import subprocess
+import locale
 from flask import Flask, render_template, request, send_file
 
 if len(sys.argv) > 1:
@@ -22,8 +23,9 @@ def run_cmd(command, cwd=None):
     p = subprocess.Popen(command, cwd=cwd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     outs, errs = p.communicate()
     rc = p.returncode
-    outs = outs.decode('utf-8')
-    errs = errs.decode('utf-8')
+    enc = locale.getpreferredencoding(False) or 'utf-8'
+    outs = outs.decode(enc, errors='replace')
+    errs = errs.decode(enc, errors='replace')
 
     return {'returncode': str(rc), 'stdout': str(outs), 'stderr': errs}
 
@@ -126,4 +128,3 @@ def list():
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=port)
-
